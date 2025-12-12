@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="RPG de productivité personnelle avec système de quêtes, équipement et suivi avancé">
+    <title>⚔️ RPG Productivité Évolué</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAXElEQVQ4je2SMQ6AIAxF/3+qJ3E3TsBlPIQHcBMvwGQYAgq0StQkJsD7aV5aa8UZBkBK6RERERE5jYjA3HvvmBQz4+5tIiEEzIyI8L3WWgAgpYQx5gwf5Qe8zAtmC8i+oQAAAABJRU5ErkJggg==">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4cc9f0;
+            --secondary: #f72585;
+            --accent: #ff9e00;
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b8b8b8;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        .theme-dark-souls {
+            --primary: #8B0000;
+            --secondary: #DAA520;
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+        }
+        
+        .theme-sekiro {
+            --primary: #808080;
+            --secondary: #FFD700;
+            --bg-primary: #2F4F4F;
+            --bg-secondary: #3a5f5f;
+        }
+        
+        .theme-bloodborne {
+            --primary: #8A2BE2;
+            --secondary: #FF6347;
+            --bg-primary: #1C1C1C;
+            --bg-secondary: #2a2a2a;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 15px;
+            transition: var(--transition);
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--primary);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .theme-selector {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .theme-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .theme-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .theme-default { background: #4cc9f0; }
+        .theme-dark-souls-btn { background: #8B0000; }
+        .theme-sekiro-btn { background: #808080; }
+        .theme-bloodborne-btn { background: #8A2BE2; }
+        
+        .date-time {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--primary);
+        }
+        
+        .stat-title {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .xp-bar, .hp-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .xp-fill, .hp-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .xp-fill {
+            background: linear-gradient(90deg, var(--secondary), #b5179e);
+        }
+        
+        .hp-fill {
+            background: linear-gradient(90deg, var(--primary), #4361ee);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: var(--bg-primary);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .equipment-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .equipment-item.unlocked {
+            border-color: var(--success);
+        }
+        
+        .equipment-item.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        
+        .equipment-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .skill-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .skill-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .skill-info h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .cooldown {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .activate-btn {
+            background: var(--primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .activate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+        }
+        
+        .heatmap-day {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .heatmap-0 { background: #ebedf0; color: #1a1a2e; }
+        .heatmap-1 { background: #9be9a8; color: #1a1a2e; }
+        .heatmap-2 { background: #40c463; color: white; }
+        .heatmap-3 { background: #30a14e; color: white; }
+        .heatmap-4 { background: #216e39; color: white; }
+        
+        .chart-container {
+            height: 200px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .quest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quest-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .quest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .quest-title {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .quest-reward {
+            background: var(--secondary);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .quest-progress {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .quest-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .music-player {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .playlist {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .playlist:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .playlist-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .notification-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .notification-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .export-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .export-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .random-event {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: var(--bg-primary);
+            border: 3px solid var(--accent);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: none;
+            max-width: 90%;
+            width: 400px;
+        }
+        
+        .random-event.active {
+            display: block;
+            animation: popIn 0.5s ease forwards;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+            70% { transform: translate(-50%, -50%) scale(1.05); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .event-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .event-title {
+            color: var(--accent);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .event-message {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .close-event {
+            background: var(--primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .close-event:hover {
+            background: var(--secondary);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            display: none;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .equipment-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body class="theme-default">
+    <button class="install-btn" id="install-btn" title="Installer l'application">📱</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ RPG Productivité</h1>
+            <div class="theme-selector">
+                <div class="theme-btn theme-default" data-theme="default"></div>
+                <div class="theme-btn theme-dark-souls-btn" data-theme="dark-souls"></div>
+                <div class="theme-btn theme-sekiro-btn" data-theme="sekiro"></div>
+                <div class="theme-btn theme-bloodborne-btn" data-theme="bloodborne"></div>
+            </div>
+        </div>
+        
+        <div class="date-time">
+            <div id="current-date">Chargement...</div>
+            <div id="current-time">Chargement...</div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="dashboard">Tableau de bord</button>
+            <button class="tab" data-tab="equipment">Équipement</button>
+            <button class="tab" data-tab="skills">Compétences</button>
+            <button class="tab" data-tab="quests">Quêtes</button>
+            <button class="tab" data-tab="progress">Progression</button>
+            <button class="tab" data-tab="music">Musique</button>
+            <button class="tab" data-tab="goals">Objectifs</button>
+            <button class="tab" data-tab="settings">Réglages</button>
+        </div>
+        
+        <!-- Tableau de bord -->
+        <div class="tab-content active" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">NIVEAU</div>
+                    <div class="stat-value" id="level">7</div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xp-fill"></div>
+                    </div>
+                    <div class="stat-title">XP: <span id="xp">240</span>/1000</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-title">DÉTERMINATION</div>
+                    <div class="stat-value" id="determination">85%</div>
+                    <div class="hp-bar">
+                        <div class="hp-fill" id="hp-fill"></div>
+                    </div>
+                    <div class="stat-title">Jour Duolingo: <span id="duolingo-days">365</span></div>
+                </div>
+            </div>
+            
+            <div class="daily-boss" style="background: rgba(247, 37, 133, 0.2); border-radius: 12px; padding: 15px; margin-bottom: 25px; text-align: center; border: 2px solid var(--secondary);">
+                <div style="color: var(--secondary); font-size: 1.2rem; margin-bottom: 10px;">BOSS DU JOUR</div>
+                <div style="font-size: 1.4rem; font-weight: bold; margin-bottom: 15px; color: var(--accent);" id="boss-name">Le Dragon de la Procrastination</div>
+                <div style="font-size: 0.9rem; color: var(--primary);" id="boss-reward">Récompense: Session badminton gratuite + Repas favori</div>
+            </div>
+            
+            <div class="energy-mode" style="display: flex; justify-content: space-between; margin-bottom: 25px;">
+                <button class="energy-btn fatigue" id="energy-fatigue" style="padding: 10px 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; flex: 1; margin: 0 5px; transition: var(--transition); background: rgba(67, 97, 238, 0.3); color: var(--primary); border: 2px solid var(--primary);">Fatigué (3 tâches)</button>
+                <button class="energy-btn normal active" id="energy-normal" style="padding: 10px 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; flex: 1; margin: 0 5px; transition: var(--transition); background: rgba(247, 37, 133, 0.3); color: var(--secondary); border: 2px solid var(--secondary);">Normal</button>
+                <button class="energy-btn motivated" id="energy-motivated" style="padding: 10px 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; flex: 1; margin: 0 5px; transition: var(--transition); background: rgba(255, 158, 0, 0.3); color: var(--accent); border: 2px solid var(--accent);">Motivé (défi+)</button>
+            </div>
+            
+            <div class="tasks-section">
+                <div class="section-title" style="color: var(--primary); font-size: 1.3rem; margin-bottom: 15px;">🎯 TÂCHES DU JOUR</div>
+                <ul class="task-list" id="daily-tasks" style="list-style-type: none;"></ul>
+            </div>
+            
+            <div class="random-event-trigger" style="text-align: center; margin-top: 20px;">
+                <button id="test-event" style="background: var(--accent); color: var(--bg-primary); border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; font-weight: bold;">🎲 Déclencher événement aléatoire</button>
+            </div>
+        </div>
+        
+        <!-- Équipement -->
+        <div class="tab-content" id="equipment">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🎒 Équipement débloqué</h3>
+            <div class="equipment-grid" id="equipment-grid">
+                <!-- Équipement sera généré ici -->
+            </div>
+        </div>
+        
+        <!-- Compétences -->
+        <div class="tab-content" id="skills">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">✨ Compétences spéciales</h3>
+            <div class="skill-list" id="skill-list">
+                <!-- Compétences seront générées ici -->
+            </div>
+        </div>
+        
+        <!-- Quêtes -->
+        <div class="tab-content" id="quests">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🏆 Quêtes spéciales</h3>
+            <div class="quest-list" id="quest-list">
+                <!-- Quêtes seront générées ici -->
+            </div>
+        </div>
+        
+        <!-- Progression -->
+        <div class="tab-content" id="progress">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">📈 Visualisation des progrès</h3>
+            
+            <h4 style="color: var(--secondary); margin: 20px 0 10px;">Heatmap de productivité</h4>
+            <div class="heatmap" id="heatmap">
+                <!-- Heatmap sera générée ici -->
+            </div>
+            
+            <h4 style="color: var(--secondary); margin: 20px 0 10px;">Progression sur 30 jours</h4>
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <div class="stat-card">
+                    <div class="stat-title">SEMAINE ACTUELLE</div>
+                    <div class="stat-value" id="current-week">0</div>
+                    <div class="stat-title">tâches complétées</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">SEMAINE PRÉCÉDENTE</div>
+                    <div class="stat-value" id="last-week">0</div>
+                    <div class="stat-title">tâches complétées</div>
+                </div>
+            </div>
+            
+            <div class="stat-card" style="margin-top: 15px;">
+                <div class="stat-title">PROJECTION NIVEAU FUTUR</div>
+                <div class="stat-value" id="future-level">8</div>
+                <div class="stat-title">dans <span id="level-days">14</span> jours</div>
+            </div>
+        </div>
+        
+        <!-- Musique -->
+        <div class="tab-content" id="music">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🎵 Ambiance musicale</h3>
+            <div class="music-player" id="music-player">
+                <!-- Playlists seront générées ici -->
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: var(--card-bg); border-radius: var(--border-radius);">
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">💡 Conseil : Créez votre playlist préférée sur YouTube ou Spotify et lancez-la depuis ici !</p>
+            </div>
+        </div>
+        
+        <!-- Objectifs -->
+        <div class="tab-content" id="goals">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🎯 Objectifs à long terme</h3>
+            <div class="quest-list" id="goals-list">
+                <!-- Objectifs seront générés ici -->
+            </div>
+        </div>
+        
+        <!-- Réglages -->
+        <div class="tab-content" id="settings">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">⚙️ Réglages & Notifications</h3>
+            
+            <div class="notification-settings">
+                <div class="notification-item">
+                    <div>
+                        <strong>Rappels de productivité</strong>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Heures de pointe (9h-12h, 14h-17h)</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="notif-productivity" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="notification-item">
+                    <div>
+                        <strong>Messages motivationnels</strong>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Citations type Dark Souls</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="notif-motivation" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="notification-item">
+                    <div>
+                        <strong>Séances de badminton</strong>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Rappel 2h avant</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="notif-badminton" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="notification-item">
+                    <div>
+                        <strong>Préparation des repas</strong>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">20h chaque soir</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="notif-meal-prep" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <h4 style="color: var(--secondary); margin: 30px 0 15px;">📊 Export des données</h4>
+            <div class="export-buttons">
+                <button class="export-btn" id="export-json">Exporter JSON</button>
+                <button class="export-btn" id="export-pdf">Exporter PDF</button>
+            </div>
+            
+            <h4 style="color: var(--secondary); margin: 30px 0 15px;">🔄 Évolution automatique</h4>
+            <div class="stat-card">
+                <div class="stat-title">NIVEAU D'ENTRAÎNEMENT</div>
+                <div class="stat-value" id="workout-level">Débutant</div>
+                <div class="stat-title">Progression: <span id="workout-progress">2/4</span> semaines</div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: var(--card-bg); border-radius: var(--border-radius);">
+                <p style="color: var(--success); font-size: 0.9rem;">✅ Sauvegarde automatique activée</p>
+                <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 5px;">Dernière sauvegarde: <span id="last-save">À l'instant</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Événement aléatoire -->
+    <div class="overlay" id="overlay"></div>
+    <div class="random-event" id="random-event">
+        <div class="event-icon" id="event-icon">🎲</div>
+        <div class="event-title" id="event-title">Événement spécial !</div>
+        <div class="event-message" id="event-message">Un événement inattendu s'est produit !</div>
+        <button class="close-event" id="close-event">Continuer l'aventure</button>
+    </div>
+    
+    <!-- Écrans spéciaux (mort/victoire) -->
+    <div class="death-screen" id="death-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100;">
+        <div style="font-size: 3rem; color: var(--danger); margin-bottom: 20px; text-align: center;">💀 YOU DIED</div>
+        <div style="font-size: 1.5rem; text-align: center; margin-bottom: 30px; max-width: 80%;">Mais vous pouvez réessayer demain. Chaque échec vous rend plus fort. Reposez-vous au feu de camp (votre lit).</div>
+        <button class="continue-btn" id="continue-death" style="background: var(--primary); color: var(--bg-primary); border: none; border-radius: 10px; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: var(--transition);">Reprendre l'aventure</button>
+    </div>
+    
+    <div class="victory-screen" id="victory-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100;">
+        <div style="font-size: 3rem; color: var(--accent); margin-bottom: 20px; text-align: center;">🏆 BOSS DEFEATED</div>
+        <div style="font-size: 1.5rem; text-align: center; margin-bottom: 30px; max-width: 80%;" id="victory-reward">Nouvelle compétence débloquée : Constance<br>Récompense: <span id="reward-text">Session badminton supplémentaire</span></div>
+        <button class="continue-btn" id="continue-victory" style="background: var(--primary); color: var(--bg-primary); border: none; border-radius: 10px; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: var(--transition);">Continuer l'aventure</button>
+    </div>
+
+    <script>
+        // ============================
+        // DONNÉES ET CONFIGURATION
+        // ============================
+        
+        // Données de base utilisateur
+        const userData = {
+            level: 7,
+            xp: 240,
+            xpNeeded: 1000,
+            determination: 85,
+            duolingoDays: 365,
+            streak: 0,
+            energyMode: "normal",
+            failedDaysThisWeek: 0,
+            maxFailedDaysPerWeek: 2,
+            tasksCompletedToday: 0,
+            totalTasks: 7,
+            currentTheme: "default",
+            notifications: {
+                productivity: true,
+                motivation: true,
+                badminton: true,
+                mealPrep: true
+            }
+        };
+        
+        // Statistiques avancées
+        const advancedStats = {
+            streakLongest: 14,
+            tasksCompletedTotal: 156,
+            xpEarnedTotal: 3250,
+            bestDay: { date: "2024-03-15", tasks: 9 },
+            challengesCompleted: 7,
+            weeklyProgress: [5, 7, 6, 8, 9, 7, 6, 8, 9, 7, 8, 6, 7, 9, 8, 7, 9, 8, 7, 6, 8, 9, 7, 8, 6, 7, 8, 9, 7, 6],
+            heatmapData: Array.from({length: 90}, () => Math.floor(Math.random() * 5))
+        };
+        
+        // Tâches quotidiennes
+        const dailyTasks = [
+            { id: 1, name: "Duolingo anglais (A1 avancé)", xp: 25, time: "7:30", essential: true, completed: false },
+            { id: 2, name: "Étude code de la route (20 min)", xp: 30, time: "18:00", essential: true, completed: false },
+            { id: 3, name: "Exercices abdos/gainage", xp: 40, time: "19:30", essential: false, completed: false },
+            { id: 4, name: "Exercice éloquence (5 min)", xp: 35, time: "20:00", essential: false, completed: false },
+            { id: 5, name: "Préparer repas du lendemain", xp: 20, time: "20:30", essential: true, completed: false },
+            { id: 6, name: "Échecs (résoudre problèmes)", xp: 30, time: "21:00", essential: false, completed: false },
+            { id: 7, name: "Routine du soir (nettoyage boîte repas)", xp: 15, time: "22:00", essential: true, completed: false }
+        ];
+        
+        // Équipement
+        const equipment = [
+            { id: 1, name: "Épée de la Discipline", icon: "⚔️", bonus: "+10% XP", unlocked: true, description: "Augmente l'XP gagné de 10%" },
+            { id: 2, name: "Bouclier de la Routine", icon: "🛡️", bonus: "+15% détermination", unlocked: true, description: "Protège votre détermination" },
+            { id: 3, name: "Armure de la Constance", icon: "🥋", bonus: "Jour off gratuit", unlocked: false, description: "Permet un jour off sans perte de streak" },
+            { id: 4, name: "Bottes du Voyageur", icon: "👟", bonus: "+20% vitesse tâches", unlocked: false, description: "Accélère l'accomplissement des tâches" },
+            { id: 5, name: "Amulette de Focus", icon: "📿", bonus: "Réduit distractions", unlocked: false, description: "Diminue les notifications inutiles" },
+            { id: 6, name: "Anneau de Persévérance", icon: "💍", bonus: "XP après échec", unlocked: false, description: "Gagnez 10% XP même en cas d'échec" }
+        ];
+        
+        // Compétences
+        const skills = [
+            { id: 1, name: "Focus intense", icon: "🎯", effect: "2x XP pendant 1h", cooldown: "24h", active: false, available: true },
+            { id: 2, name: "Récupération rapide", icon: "💫", effect: "+30% détermination après échec", cooldown: "Après chaque échec", active: false, available: true },
+            { id: 3, name: "Multitasking", icon: "🌀", effect: "XP bonus pour 3 tâches simultanées", cooldown: "48h", active: false, available: false },
+            { id: 4, name: "Vision du futur", icon: "🔮", effect: "Voir les prochaines quêtes", cooldown: "72h", active: false, available: false }
+        ];
+        
+        // Quêtes spéciales
+        const specialQuests = [
+            {
+                id: 1,
+                title: "Quête FromSoftware",
+                description: "Terminer 5 jours sans échec",
+                reward: "Badge 'Git Gud' + 500 XP",
+                requirement: { type: "streak", value: 5 },
+                progress: 0,
+                completed: false
+            },
+            {
+                id: 2,
+                title: "Maître du Badminton",
+                description: "Assister à 10 séances de badminton",
+                reward: "Nouvelle raquette virtuelle",
+                requirement: { type: "badminton", value: 10 },
+                progress: 7,
+                completed: false
+            },
+            {
+                id: 3,
+                title: "Polyglotte en herbe",
+                description: "Maintenir Duolingo 30 jours de plus",
+                reward: "Niveau anglais A2 débloqué",
+                requirement: { type: "duolingo", value: 395 },
+                progress: 365,
+                completed: false
+            },
+            {
+                id: 4,
+                title: "Organisateur Supreme",
+                description: "Préparer 20 repas à l'avance",
+                reward: "Cuisine équipée virtuelle",
+                requirement: { type: "mealPrep", value: 20 },
+                progress: 12,
+                completed: false
+            }
+        ];
+        
+        // Objectifs à long terme
+        const longTermGoals = [
+            {
+                id: 1,
+                name: "Passer le code",
+                steps: [
+                    "Révision théorique 20min/jour",
+                    "Tests blancs weekend",
+                    "Inscription à l'examen"
+                ],
+                deadline: "3 mois",
+                progress: 0.3
+            },
+            {
+                id: 2,
+                name: "Éloquence maîtrisée",
+                steps: [
+                    "Exercices quotidiens 5min",
+                    "Présentation devant 3 personnes",
+                    "Rejoindre un club (optionnel)"
+                ],
+                deadline: "6 mois",
+                progress: 0.1
+            },
+            {
+                id: 3,
+                name: "Ventre plat",
+                steps: [
+                    "Gainage quotidien",
+                    "Alimentation équilibrée",
+                    "Cardio régulier (badminton)"
+                ],
+                deadline: "4 mois",
+                progress: 0.2
+            },
+            {
+                id: 4,
+                name: "Job étudiant",
+                steps: [
+                    "CV à jour",
+                    "Recherche active",
+                    "Préparation entretiens"
+                ],
+                deadline: "2 mois",
+                progress: 0.4
+            }
+        ];
+        
+        // Playlists musicales
+        const playlists = [
+            {
+                name: "LoFi Chill",
+                icon: "🎧",
+                description: "Pour se concentrer",
+                suggestedFor: "Études, travail"
+            },
+            {
+                name: "OST FromSoftware",
+                icon: "🎮",
+                description: "Dark Souls, Elden Ring, Sekiro",
+                suggestedFor: "Motivation, défis"
+            },
+            {
+                name: "Electro Motivante",
+                icon: "⚡",
+                description: "Énergie et mouvement",
+                suggestedFor: "Sport, exercices"
+            },
+            {
+                name: "Ambient Relax",
+                icon: "🌙",
+                description: "Détente et méditation",
+                suggestedFor: "Soirée, repos"
+            },
+            {
+                name: "Anime Battle Themes",
+                icon: "🗡️",
+                description: "Pour se sentir comme un héros",
+                suggestedFor: "Tâches difficiles"
+            }
+        ];
+        
+        // Événements aléatoires
+        const randomEvents = [
+            {
+                icon: "🎲",
+                title: "Événement spécial !",
+                message: "Une énergie mystérieuse vous envahit ! XP doublé pour la prochaine tâche.",
+                effect: "doubleNextXp"
+            },
+            {
+                icon: "💫",
+                title: "Inspiration soudaine",
+                message: "Vous avez une illumination ! Détermination +20% pour la journée.",
+                effect: "boostDetermination"
+            },
+            {
+                icon: "🎁",
+                title: "Cadeau inattendu",
+                message: "Vous trouvez un coffre ! Équipement 'Bottes du Voyageur' débloqué !",
+                effect: "unlockEquipment"
+            },
+            {
+                icon: "👻",
+                title: "Fantôme du Passé",
+                message: "Un ancien échec vous hante... Mais vous le surmontez ! Streak +1 jour.",
+                effect: "bonusStreak"
+            }
+        ];
+        
+        // Niveaux d'entraînement
+        const workoutLevels = {
+            "Débutant": { weeks: 0, next: "Intermédiaire" },
+            "Intermédiaire": { weeks: 4, next: "Avancé" },
+            "Avancé": { weeks: 8, next: "Expert" },
+            "Expert": { weeks: 12, next: "Maître" },
+            "Maître": { weeks: 16, next: "Légende" },
+            "Légende": { weeks: 20, next: null }
+        };
+        
+        // ============================
+        // INITIALISATION
+        // ============================
+        
+        let deferredPrompt;
+        let chartInstance = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            initializeApp();
+            setupEventListeners();
+            setupServiceWorker();
+            updateAllDisplays();
+            
+            // Vérifier si c'est un jour de badminton
+            checkBadmintonDay();
+            
+            // Mettre à jour la date et l'heure chaque minute
+            setInterval(updateDateTime, 60000);
+            
+            // Sauvegarde automatique toutes les 5 minutes
+            setInterval(saveToLocalStorage, 300000);
+            
+            // Vérifier les notifications
+            checkAndShowNotifications();
+            
+            // Initialiser le graphique
+            setTimeout(initializeChart, 500);
+        });
+        
+        // ============================
+        // FONCTIONS PRINCIPALES
+        // ============================
+        
+        function initializeApp() {
+            updateDateTime();
+            updateStats();
+            renderTasks();
+            updateBossOfTheDay();
+            renderEquipment();
+            renderSkills();
+            renderQuests();
+            renderHeatmap();
+            renderPlaylists();
+            renderGoals();
+            updateWorkoutLevel();
+            setupNotificationSwitches();
+        }
+        
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('rpgProductivityData');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                Object.assign(userData, parsed);
+            }
+            
+            const savedTasks = localStorage.getItem('rpgDailyTasks');
+            if (savedTasks) {
+                const parsedTasks = JSON.parse(savedTasks);
+                parsedTasks.forEach((savedTask, index) => {
+                    if (dailyTasks[index]) {
+                        dailyTasks[index].completed = savedTask.completed;
+                    }
+                });
+            }
+            
+            const savedAdvanced = localStorage.getItem('rpgAdvancedStats');
+            if (savedAdvanced) {
+                Object.assign(advancedStats, JSON.parse(savedAdvanced));
+            }
+            
+            // Appliquer le thème sauvegardé
+            if (userData.currentTheme && userData.currentTheme !== 'default') {
+                document.body.classList.add(`theme-${userData.currentTheme}`);
+            }
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem('rpgProductivityData', JSON.stringify(userData));
+            localStorage.setItem('rpgDailyTasks', JSON.stringify(dailyTasks));
+            localStorage.setItem('rpgAdvancedStats', JSON.stringify(advancedStats));
+            updateLastSaveTime();
+        }
+        
+        function updateLastSaveTime() {
+            const now = new Date();
+            document.getElementById('last-save').textContent = now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+        }
+        
+        // ============================
+        // MISE À JOUR DES AFFICHAGES
+        // ============================
+        
+        function updateDateTime() {
+            const now = new Date();
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const optionsTime = { hour: '2-digit', minute: '2-digit' };
+            
+            document.getElementById('current-date').textContent = now.toLocaleDateString('fr-FR', optionsDate);
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('fr-FR', optionsTime);
+        }
+        
+        function updateStats() {
+            document.getElementById('level').textContent = userData.level;
+            document.getElementById('xp').textContent = userData.xp;
+            document.getElementById('xp-fill').style.width = `${(userData.xp / userData.xpNeeded) * 100}%`;
+            document.getElementById('determination').textContent = `${userData.determination}%`;
+            document.getElementById('hp-fill').style.width = `${userData.determination}%`;
+            document.getElementById('duolingo-days').textContent = userData.duolingoDays;
+            
+            // Mettre à jour les stats avancées
+            document.getElementById('current-week').textContent = advancedStats.weeklyProgress[advancedStats.weeklyProgress.length - 1] || 0;
+            document.getElementById('last-week').textContent = advancedStats.weeklyProgress[advancedStats.weeklyProgress.length - 8] || 0;
+            
+            // Projection niveau futur
+            const daysToNextLevel = Math.ceil((userData.xpNeeded - userData.xp) / 75); // 75 XP/jour en moyenne
+            document.getElementById('future-level').textContent = userData.level + 1;
+            document.getElementById('level-days').textContent = daysToNextLevel;
+        }
+        
+        function renderTasks() {
+            const tasksContainer = document.getElementById('daily-tasks');
+            tasksContainer.innerHTML = '';
+            
+            let tasksToShow = dailyTasks;
+            
+            // En mode fatigue, on ne montre que les tâches essentielles
+            if (userData.energyMode === 'fatigue') {
+                tasksToShow = dailyTasks.filter(task => task.essential);
+            } 
+            // En mode motivé, on peut ajouter des tâches bonus
+            else if (userData.energyMode === 'motivated') {
+                // Pas d'implémentation de tâches bonus pour l'instant
+            }
+            
+            tasksToShow.forEach(task => {
+                const taskElement = document.createElement('li');
+                taskElement.className = 'task-item';
+                taskElement.innerHTML = `
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" data-id="${task.id}" style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--primary); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                        ${task.completed ? '✓' : ''}
+                    </div>
+                    <div class="task-info" style="flex-grow: 1; margin-left: 15px;">
+                        <div class="task-name" style="font-size: 1rem; margin-bottom: 5px;">${task.name}</div>
+                        <div class="task-time" style="font-size: 0.8rem; color: var(--text-secondary);">${task.time}</div>
+                    </div>
+                    <div class="task-xp" style="font-size: 0.8rem; color: var(--accent);">+${task.xp} XP</div>
+                `;
+                tasksContainer.appendChild(taskElement);
+            });
+            
+            userData.totalTasks = tasksToShow.length;
+            userData.tasksCompletedToday = tasksToShow.filter(task => task.completed).length;
+        }
+        
+        function updateBossOfTheDay() {
+            const dayOfWeek = new Date().getDay();
+            const bossIndex = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            const bosses = [
+                { name: "Le Dragon de la Procrastination", reward: "Session badminton gratuite + Repas favori" },
+                { name: "Le Géant du Sommeil", reward: "Dormir 30 min de plus + Café spécial" },
+                { name: "Le Spectre de l'Inconstance", reward: "Nouvelle musique pour entraînement + Snack healthy" },
+                { name: "Le Sorcier du Stress", reward: "Méditation guidée + Thé détox" },
+                { name: "Le Titan de la Fatigue", reward: "Sieste réparatrice + Film/animé du choix" },
+                { name: "Le Roi de la Distraction", reward: "Session gaming 1h supplémentaire + Popcorn" },
+                { name: "Le Nécromancien de l'Échec", reward: "Jour libre complet + Repas au restaurant" }
+            ];
+            
+            document.getElementById('boss-name').textContent = bosses[bossIndex].name;
+            document.getElementById('boss-reward').textContent = `Récompense: ${bosses[bossIndex].reward}`;
+        }
+        
+        function checkBadmintonDay() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const isBadmintonDay = (
+                dayOfWeek === 6 || // Samedi
+                dayOfWeek === 1 || // Lundi
+                (dayOfWeek === 4 && Math.floor(today.getDate() / 7) % 2 === 0) // Jeudi une semaine sur deux
+            );
+            
+            if (isBadmintonDay) {
+                const dayName = today.toLocaleDateString('fr-FR', { weekday: 'long' });
+                const time = dayOfWeek === 6 ? "16h-18h" : dayOfWeek === 1 ? "20h-22h" : "20h15-22h15";
+                
+                if (!dailyTasks.some(task => task.name.includes("Badminton"))) {
+                    dailyTasks.push({
+                        id: dailyTasks.length + 1,
+                        name: `Badminton (${dayName} ${time})`,
+                        xp: 60,
+                        time: dayOfWeek === 6 ? "16:00" : dayOfWeek === 1 ? "20:00" : "20:15",
+                        essential: true,
+                        completed: false
+                    });
+                    renderTasks();
+                }
+            }
+        }
+        
+        // ============================
+        // NOUVELLES FONCTIONNALITÉS
+        // ============================
+        
+        function renderEquipment() {
+            const grid = document.getElementById('equipment-grid');
+            grid.innerHTML = '';
+            
+            equipment.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = `equipment-item ${item.unlocked ? 'unlocked' : 'locked'}`;
+                itemElement.innerHTML = `
+                    <div class="equipment-icon">${item.icon}</div>
+                    <h4>${item.name}</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 5px;">${item.bonus}</p>
+                    <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 5px;">${item.description}</p>
+                `;
+                grid.appendChild(itemElement);
+            });
+        }
+        
+        function renderSkills() {
+            const skillList = document.getElementById('skill-list');
+            skillList.innerHTML = '';
+            
+            skills.forEach(skill => {
+                const skillElement = document.createElement('div');
+                skillElement.className = 'skill-item';
+                skillElement.innerHTML = `
+                    <div class="skill-info">
+                        <h4>${skill.icon} ${skill.name}</h4>
+                        <p style="font-size: 0.9rem; margin: 5px 0;">${skill.effect}</p>
+                        <div class="cooldown">⏱️ ${skill.cooldown}</div>
+                    </div>
+                    <button class="activate-btn" data-id="${skill.id}" ${!skill.available ? 'disabled' : ''}>
+                        ${skill.active ? 'ACTIF' : 'ACTIVER'}
+                    </button>
+                `;
+                skillList.appendChild(skillElement);
+            });
+        }
+        
+        function renderQuests() {
+            const questList = document.getElementById('quest-list');
+            questList.innerHTML = '';
+            
+            specialQuests.forEach(quest => {
+                const progress = quest.requirement.type === 'streak' ? userData.streak :
+                               quest.requirement.type === 'badminton' ? quest.progress :
+                               quest.requirement.type === 'duolingo' ? userData.duolingoDays :
+                               quest.requirement.type === 'mealPrep' ? quest.progress : 0;
+                
+                const percentage = Math.min(100, (progress / quest.requirement.value) * 100);
+                
+                const questElement = document.createElement('div');
+                questElement.className = 'quest-item';
+                questElement.innerHTML = `
+                    <div class="quest-header">
+                        <div class="quest-title">${quest.title}</div>
+                        <div class="quest-reward">${quest.reward.split('+')[0]}</div>
+                    </div>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem;">${quest.description}</p>
+                    <div class="quest-progress">
+                        <div class="quest-progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+                        <span>Progression: ${progress}/${quest.requirement.value}</span>
+                        <span>${percentage.toFixed(0)}%</span>
+                    </div>
+                `;
+                questList.appendChild(questElement);
+            });
+        }
+        
+        function renderHeatmap() {
+            const heatmap = document.getElementById('heatmap');
+            heatmap.innerHTML = '';
+            
+            // Créer 90 cases pour 90 jours
+            for (let i = 0; i < 90; i++) {
+                const dayValue = advancedStats.heatmapData[i] || 0;
+                const dayElement = document.createElement('div');
+                dayElement.className = `heatmap-day heatmap-${dayValue}`;
+                dayElement.title = `Jour ${i+1}: ${dayValue} activité(s)`;
+                heatmap.appendChild(dayElement);
+            }
+        }
+        
+        function initializeChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            
+            const last30Days = advancedStats.weeklyProgress.slice(-30);
+            const labels = Array.from({length: 30}, (_, i) => `J${i+1}`);
+            
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tâches complétées',
+                        data: last30Days,
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'var(--text-primary)'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'var(--text-secondary)',
+                                maxTicksLimit: 10
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'var(--text-secondary)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderPlaylists() {
+            const musicPlayer = document.getElementById('music-player');
+            musicPlayer.innerHTML = '';
+            
+            playlists.forEach(playlist => {
+                const playlistElement = document.createElement('div');
+                playlistElement.className = 'playlist';
+                playlistElement.innerHTML = `
+                    <div class="playlist-icon">${playlist.icon}</div>
+                    <div style="flex-grow: 1;">
+                        <h4 style="color: var(--primary); margin-bottom: 5px;">${playlist.name}</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 5px;">${playlist.description}</p>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem;">👍 Pour: ${playlist.suggestedFor}</p>
+                    </div>
+                    <button style="background: var(--primary); color: var(--bg-primary); border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer;">▶️</button>
+                `;
+                musicPlayer.appendChild(playlistElement);
+            });
+        }
+        
+        function renderGoals() {
+            const goalsList = document.getElementById('goals-list');
+            goalsList.innerHTML = '';
+            
+            longTermGoals.forEach(goal => {
+                const goalElement = document.createElement('div');
+                goalElement.className = 'quest-item';
+                goalElement.innerHTML = `
+                    <div class="quest-header">
+                        <div class="quest-title">${goal.name}</div>
+                        <div class="quest-reward">${goal.deadline}</div>
+                    </div>
+                    <div class="quest-progress">
+                        <div class="quest-progress-fill" style="width: ${goal.progress * 100}%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">
+                        <span>Progression: ${(goal.progress * 100).toFixed(0)}%</span>
+                        <span>Échéance: ${goal.deadline}</span>
+                    </div>
+                    <div style="font-size: 0.9rem;">
+                        <strong>Étapes:</strong>
+                        <ul style="margin-top: 5px; padding-left: 20px; color: var(--text-secondary);">
+                            ${goal.steps.map(step => `<li>${step}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                goalsList.appendChild(goalElement);
+            });
+        }
+        
+        function updateWorkoutLevel() {
+            const currentWeeks = advancedStats.challengesCompleted || 0;
+            let currentLevel = "Débutant";
+            let nextLevel = "Intermédiaire";
+            let progress = 0;
+            
+            for (const [level, info] of Object.entries(workoutLevels)) {
+                if (currentWeeks >= info.weeks) {
+                    currentLevel = level;
+                    nextLevel = info.next;
+                    if (info.next) {
+                        const nextLevelWeeks = workoutLevels[info.next].weeks;
+                        progress = Math.min(4, currentWeeks - info.weeks);
+                    }
+                } else {
+                    break;
+                }
+            }
+            
+            document.getElementById('workout-level').textContent = currentLevel;
+            document.getElementById('workout-progress').textContent = `${progress}/4`;
+        }
+        
+        function setupNotificationSwitches() {
+            document.getElementById('notif-productivity').checked = userData.notifications.productivity;
+            document.getElementById('notif-motivation').checked = userData.notifications.motivation;
+            document.getElementById('notif-badminton').checked = userData.notifications.badminton;
+            document.getElementById('notif-meal-prep').checked = userData.notifications.mealPrep;
+        }
+        
+        function showRandomEvent() {
+            const randomEvent = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+            
+            document.getElementById('event-icon').textContent = randomEvent.icon;
+            document.getElementById('event-title').textContent = randomEvent.title;
+            document.getElementById('event-message').textContent = randomEvent.message;
+            
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('random-event').classList.add('active');
+            
+            // Appliquer l'effet
+            applyRandomEventEffect(randomEvent.effect);
+        }
+        
+        function applyRandomEventEffect(effectType) {
+            switch(effectType) {
+                case 'doubleNextXp':
+                    // Marqueur pour doubler la prochaine tâche
+                    localStorage.setItem('doubleNextXp', 'true');
+                    break;
+                case 'boostDetermination':
+                    userData.determination = Math.min(100, userData.determination + 20);
+                    updateStats();
+                    break;
+                case 'unlockEquipment':
+                    // Débloquer un équipement aléatoire
+                    const lockedEquipment = equipment.filter(e => !e.unlocked);
+                    if (lockedEquipment.length > 0) {
+                        const randomEq = lockedEquipment[Math.floor(Math.random() * lockedEquipment.length)];
+                        randomEq.unlocked = true;
+                        renderEquipment();
+                    }
+                    break;
+                case 'bonusStreak':
+                    userData.streak++;
+                    break;
+            }
+            saveToLocalStorage();
+        }
+        
+        function checkAndShowNotifications() {
+            // Vérifier si c'est le moment pour des notifications
+            const now = new Date();
+            const hour = now.getHours();
+            
+            // Exemple: notification de productivité le matin
+            if (hour === 9 && userData.notifications.productivity) {
+                showNotification("🚀 Heure de productivité !", "C'est le moment idéal pour attaquer vos tâches difficiles.");
+            }
+            
+            // Exemple: notification de préparation repas le soir
+            if (hour === 20 && userData.notifications.mealPrep) {
+                showNotification("🍱 Préparation des repas", "N'oubliez pas de préparer votre repas pour demain !");
+            }
+            
+            // Messages motivationnels aléatoires
+            if (Math.random() > 0.7 && userData.notifications.motivation) {
+                const messages = [
+                    "💀 'Hésitation est défaite' - Sekiro",
+                    "🔥 'Ne renonce pas, squelette !' - Dark Souls",
+                    "⚔️ 'Un guerrier ne recule jamais' - Elden Ring",
+                    "🌟 'Chaque défaite est une leçon' - Bloodborne"
+                ];
+                showNotification("💪 Citation du jour", messages[Math.floor(Math.random() * messages.length)]);
+            }
+        }
+        
+        function showNotification(title, message) {
+            // Vérifier si les notifications sont supportées
+            if (!("Notification" in window)) return;
+            
+            // Demander la permission si nécessaire
+            if (Notification.permission === "granted") {
+                new Notification(title, { body: message, icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAXElEQVQ4je2SMQ6AIAxF/3+qJ3E3TsBlPIQHcBMvwGQYAgq0StQkJsD7aV5aa8UZBkBK6RERERE5jYjA3HvvmBQz4+5tIiEEzIyI8L3WWgAgpYQx5gwf5Qe8zAtmC8i+oQAAAABJRU5ErkJggg==" });
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        new Notification(title, { body: message });
+                    }
+                });
+            }
+            
+            // Afficher aussi une notification dans l'interface
+            showInAppNotification(title, message);
+        }
+        
+        function showInAppNotification(title, message) {
+            // Créer une notification temporaire dans l'interface
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--bg-secondary);
+                border-left: 4px solid var(--primary);
+                padding: 15px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                max-width: 300px;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <strong style="color: var(--primary);">${title}</strong>
+                <p style="margin-top: 5px; font-size: 0.9rem;">${message}</p>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+        
+        // ============================
+        // ÉVÉNEMENTS ET INTERACTIONS
+        // ============================
+        
+        function setupEventListeners() {
+            // Tâches
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('task-checkbox') || e.target.parentElement.classList.contains('task-checkbox')) {
+                    const checkbox = e.target.classList.contains('task-checkbox') ? e.target : e.target.parentElement;
+                    const taskId = parseInt(checkbox.getAttribute('data-id'));
+                    toggleTaskCompletion(taskId);
+                }
+            });
+            
+            // Mode énergie
+            document.getElementById('energy-fatigue').addEventListener('click', () => setEnergyMode('fatigue'));
+            document.getElementById('energy-normal').addEventListener('click', () => setEnergyMode('normal'));
+            document.getElementById('energy-motivated').addEventListener('click', () => setEnergyMode('motivated'));
+            
+            // Tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Thèmes
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const theme = btn.getAttribute('data-theme');
+                    changeTheme(theme);
+                });
+            });
+            
+            // Événement aléatoire
+            document.getElementById('test-event').addEventListener('click', showRandomEvent);
+            document.getElementById('close-event').addEventListener('click', () => {
+                document.getElementById('overlay').classList.remove('active');
+                document.getElementById('random-event').classList.remove('active');
+            });
+            document.getElementById('overlay').addEventListener('click', () => {
+                document.getElementById('overlay').classList.remove('active');
+                document.getElementById('random-event').classList.remove('active');
+            });
+            
+            // Compétences
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('activate-btn') && !e.target.disabled) {
+                    const skillId = parseInt(e.target.getAttribute('data-id'));
+                    activateSkill(skillId);
+                }
+            });
+            
+            // Notifications
+            document.getElementById('notif-productivity').addEventListener('change', (e) => {
+                userData.notifications.productivity = e.target.checked;
+                saveToLocalStorage();
+            });
+            document.getElementById('notif-motivation').addEventListener('change', (e) => {
+                userData.notifications.motivation = e.target.checked;
+                saveToLocalStorage();
+            });
+            document.getElementById('notif-badminton').addEventListener('change', (e) => {
+                userData.notifications.badminton = e.target.checked;
+                saveToLocalStorage();
+            });
+            document.getElementById('notif-meal-prep').addEventListener('change', (e) => {
+                userData.notifications.mealPrep = e.target.checked;
+                saveToLocalStorage();
+            });
+            
+            // Export
+            document.getElementById('export-json').addEventListener('click', exportJSON);
+            document.getElementById('export-pdf').addEventListener('click', exportPDF);
+            
+            // Installation PWA
+            document.getElementById('install-btn').addEventListener('click', installPWA);
+            
+            // Écrans spéciaux
+            document.getElementById('continue-death').addEventListener('click', () => {
+                document.getElementById('death-screen').style.display = 'none';
+            });
+            document.getElementById('continue-victory').addEventListener('click', () => {
+                document.getElementById('victory-screen').style.display = 'none';
+            });
+            
+            // Événement aléatoire périodique (20% de chance toutes les 30 minutes)
+            setInterval(() => {
+                if (Math.random() < 0.2) {
+                    showRandomEvent();
+                }
+            }, 1800000); // 30 minutes
+        }
+        
+        function toggleTaskCompletion(taskId) {
+            const task = dailyTasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            task.completed = !task.completed;
+            
+            if (task.completed) {
+                // Vérifier si on doit doubler l'XP
+                const doubleXp = localStorage.getItem('doubleNextXp') === 'true';
+                const xpEarned = doubleXp ? task.xp * 2 : task.xp;
+                
+                userData.xp += xpEarned;
+                userData.tasksCompletedToday++;
+                advancedStats.tasksCompletedTotal++;
+                advancedStats.xpEarnedTotal += xpEarned;
+                
+                // Augmenter la détermination
+                userData.determination = Math.min(100, userData.determination + 2);
+                
+                // Enlever le marqueur double XP
+                if (doubleXp) {
+                    localStorage.removeItem('doubleNextXp');
+                }
+                
+                // Vérifier si toutes les tâches sont complétées
+                if (userData.tasksCompletedToday === userData.totalTasks) {
+                    userData.streak++;
+                    advancedStats.streakLongest = Math.max(advancedStats.streakLongest, userData.streak);
+                    
+                    // Vérifier si on a complété 7 jours d'affilée
+                    if (userData.streak >= 7) {
+                        showVictoryScreen();
+                        userData.streak = 0;
+                    }
+                }
+                
+                // Mettre à jour la progression hebdomadaire
+                const today = new Date();
+                const dayOfWeek = today.getDay();
+                advancedStats.weeklyProgress[advancedStats.weeklyProgress.length - 1]++;
+                
+                // Mettre à jour la heatmap
+                advancedStats.heatmapData[advancedStats.heatmapData.length - 1] = 
+                    Math.min(4, (advancedStats.heatmapData[advancedStats.heatmapData.length - 1] || 0) + 1);
+                
+            } else {
+                userData.xp -= task.xp;
+                userData.tasksCompletedToday--;
+                advancedStats.tasksCompletedTotal--;
+                advancedStats.xpEarnedTotal -= task.xp;
+                
+                // Diminuer la détermination
+                userData.determination = Math.max(0, userData.determination - 5);
+                
+                // Échec d'une habitude
+                if (Math.random() > 0.7) {
+                    showDeathScreen();
+                    userData.failedDaysThisWeek++;
+                    userData.streak = 0;
+                }
+            }
+            
+            // Vérifier si on passe au niveau supérieur
+            if (userData.xp >= userData.xpNeeded) {
+                userData.level++;
+                userData.xp = userData.xp - userData.xpNeeded;
+                userData.xpNeeded = Math.floor(userData.xpNeeded * 1.5);
+                userData.determination = Math.min(100, userData.determination + 15);
+                
+                showInAppNotification("🎉 NIVEAU SUPÉRIEUR !", `Félicitations ! Vous êtes maintenant niveau ${userData.level}`);
+            }
+            
+            updateAllDisplays();
+            saveToLocalStorage();
+        }
+        
+        function setEnergyMode(mode) {
+            userData.energyMode = mode;
+            
+            // Mettre à jour les boutons actifs
+            document.querySelectorAll('.energy-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`energy-${mode}`).classList.add('active');
+            
+            renderTasks();
+        }
+        
+        function switchTab(tabId) {
+            // Désactiver tous les tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activer le tab sélectionné
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            // Si c'est l'onglet progression, mettre à jour le graphique
+            if (tabId === 'progress') {
+                setTimeout(initializeChart, 100);
+            }
+        }
+        
+        function changeTheme(theme) {
+            // Retirer tous les thèmes
+            document.body.classList.remove('theme-default', 'theme-dark-souls', 'theme-sekiro', 'theme-bloodborne');
+            
+            // Appliquer le nouveau thème
+            if (theme !== 'default') {
+                document.body.classList.add(`theme-${theme}`);
+            }
+            
+            userData.currentTheme = theme;
+            saveToLocalStorage();
+            
+            // Mettre à jour le graphique si nécessaire
+            if (chartInstance) {
+                chartInstance.destroy();
+                setTimeout(initializeChart, 100);
+            }
+        }
+        
+        function activateSkill(skillId) {
+            const skill = skills.find(s => s.id === skillId);
+            if (!skill || skill.active) return;
+            
+            skill.active = true;
+            skill.available = false;
+            
+            // Appliquer l'effet de la compétence
+            switch(skillId) {
+                case 1: // Focus intense
+                    userData.determination = Math.min(100, userData.determination + 30);
+                    showInAppNotification("🎯 Focus intense activé", "XP doublé pendant 1 heure !");
+                    setTimeout(() => {
+                        skill.active = false;
+                        showInAppNotification("🎯 Focus intense terminé", "L'effet s'est dissipé.");
+                    }, 3600000); // 1 heure
+                    break;
+                case 2: // Récupération rapide
+                    userData.determination = Math.min(100, userData.determination + 30);
+                    showInAppNotification("💫 Récupération rapide", "Détermination augmentée de 30% !");
+                    break;
+            }
+            
+            updateAllDisplays();
+            saveToLocalStorage();
+            
+            // Réactiver après le cooldown
+            setTimeout(() => {
+                skill.available = true;
+                skill.active = false;
+                renderSkills();
+            }, skillId === 1 ? 86400000 : skillId === 2 ? 0 : 172800000); // 24h ou 48h
+        }
+        
+        function showDeathScreen() {
+            document.getElementById('death-screen').style.display = 'flex';
+        }
+        
+        function showVictoryScreen() {
+            const rewards = [
+                "Session badminton supplémentaire",
+                "Achat d'un nouveau jeu/Webtoon",
+                "Repas spécial sans cuisine",
+                "Matériel de sport",
+                "Sortie cinéma",
+                "Cadeau pour soi",
+                "Journée détente complète"
+            ];
+            const randomReward = rewards[Math.floor(Math.random() * rewards.length)];
+            
+            document.getElementById('reward-text').textContent = randomReward;
+            document.getElementById('victory-screen').style.display = 'flex';
+            
+            // Débloquer une compétence
+            const lockedSkill = skills.find(s => !s.available);
+            if (lockedSkill) {
+                lockedSkill.available = true;
+            }
+            
+            // Débloquer un équipement
+            const lockedEquipment = equipment.find(e => !e.unlocked);
+            if (lockedEquipment) {
+                lockedEquipment.unlocked = true;
+            }
+            
+            // Augmenter les challenges complétés
+            advancedStats.challengesCompleted++;
+            updateWorkoutLevel();
+            
+            saveToLocalStorage();
+        }
+        
+        function exportJSON() {
+            const data = {
+                userData,
+                advancedStats,
+                dailyTasks,
+                equipment,
+                skills,
+                specialQuests,
+                longTermGoals,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `rpg-productivite-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showInAppNotification("📁 Export réussi", "Vos données ont été exportées en JSON");
+        }
+        
+        function exportPDF() {
+            // Simulation d'export PDF (dans la réalité, utiliser une librairie comme jsPDF)
+            showInAppNotification("📊 Export PDF", "Fonctionnalité en développement. Utilisez l'export JSON pour l'instant.");
+        }
+        
+        function updateAllDisplays() {
+            updateStats();
+            renderTasks();
+            renderEquipment();
+            renderSkills();
+            renderQuests();
+            renderHeatmap();
+            renderGoals();
+            updateWorkoutLevel();
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+                setTimeout(initializeChart, 100);
+            }
+        }
+        
+        // ============================
+        // PWA FONCTIONNALITÉS
+        // ============================
+        
+        function setupServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(error => {
+                    console.log('Service Worker registration failed:', error);
+                });
+            }
+        }
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('install-btn').style.display = 'block';
+        });
+        
+        function installPWA() {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                    document.getElementById('install-btn').style.display = 'none';
+                }
+                deferredPrompt = null;
+            });
+        }
+        
+        // Initialiser quelques données pour la démo
+        setTimeout(() => {
+            // Marquer quelques tâches comme complétées
+            dailyTasks[0].completed = true;
+            dailyTasks[1].completed = true;
+            dailyTasks[4].completed = true;
+            userData.tasksCompletedToday = 3;
+            userData.xp = 240 + 25 + 30 + 20;
+            
+            // Simuler quelques événements
+            advancedStats.weeklyProgress = Array.from({length: 30}, () => Math.floor(Math.random() * 5) + 5);
+            
+            updateAllDisplays();
+            saveToLocalStorage();
+            
+            // Demander la permission pour les notifications
+            if ("Notification" in window && Notification.permission === "default") {
+                setTimeout(() => {
+                    Notification.requestPermission();
+                }, 2000);
+            }
+        }, 1000);
+        
+        // Ajouter des styles CSS dynamiques
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            
+            .task-item {
+                background: var(--card-bg);
+                border-radius: 10px;
+                padding: 12px 15px;
+                margin-bottom: 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                transition: var(--transition);
+            }
+            
+            .task-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateX(5px);
+            }
+            
+            .energy-btn.active {
+                transform: scale(1.05);
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
